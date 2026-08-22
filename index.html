@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat Abuse Report Generator</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#0d1117;
+    color:#fff;
+}
+
+.container{
+    max-width:850px;
+    margin:auto;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+}
+
+.card{
+    background:#161b22;
+    padding:20px;
+    border-radius:16px;
+    margin-top:20px;
+}
+
+label{
+    display:block;
+    margin-top:12px;
+    margin-bottom:6px;
+    font-weight:bold;
+}
+
+input,textarea,select{
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid #30363d;
+    background:#0d1117;
+    color:white;
+}
+
+textarea{
+    min-height:120px;
+    resize:vertical;
+}
+
+button{
+    border:0;
+    border-radius:10px;
+    padding:11px 16px;
+    margin-top:12px;
+    background:#5865f2;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    opacity:.9;
+}
+
+.report{
+    background:#0d1117;
+    border:1px solid #30363d;
+    border-radius:12px;
+    padding:15px;
+    margin-top:15px;
+}
+
+.report textarea{
+    min-height:170px;
+}
+
+.actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.small{
+    color:#8b949e;
+    font-size:13px;
+}
+
+.warning{
+    color:#ffcc66;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🚨 Chat Abuse Report Generator</h1>
+
+<div class="card">
+
+<p class="small">
+Genuine chat-room abuse ke liye complaint drafts generate karein.
+Generated text ko platform ke official reporting system mein manually submit karein.
+</p>
+
+<label>Reported Username / ID</label>
+
+<input
+id="username"
+placeholder="@username"
+>
+
+<label>Chat Room</label>
+
+<input
+id="room"
+placeholder="Room name / ID"
+>
+
+<label>Violation</label>
+
+<select id="violation">
+
+<option>Abusive / insulting language</option>
+<option>Harassment</option>
+<option>Threatening language</option>
+<option>Repeated abusive messages</option>
+<option>Hate / discriminatory language</option>
+<option>Other inappropriate behaviour</option>
+
+</select>
+
+<label>Additional Details</label>
+
+<textarea
+id="details"
+placeholder="Example: User repeatedly used abusive language in the room..."
+></textarea>
+
+<button onclick="generateReports()">
+Generate 10 Complaint Drafts
+</button>
+
+</div>
+
+<div id="results"></div>
+
+</div>
+
+
+<script>
+
+const templates = [
+
+`Hello Support Team,
+
+I would like to report the user [USER] for violating the community guidelines in chat room [ROOM].
+
+The user appears to have used abusive or inappropriate language. Please review the relevant chat messages and take appropriate action according to your policies.
+
+If the violation is confirmed, please consider applying the appropriate restriction to the account.
+
+Additional details:
+[DETAILS]
+
+Thank you.`,
+
+`Dear Support Team,
+
+Please review a complaint regarding [USER] in chat room [ROOM].
+
+The user was reportedly involved in abusive behaviour and used inappropriate language. I request that the chat logs be reviewed so the situation can be verified.
+
+If the behaviour violates your rules, please take the appropriate enforcement action.
+
+Details:
+[DETAILS]`,
+
+`Subject: Chat Abuse Report
+
+I am reporting [USER] from [ROOM] for inappropriate and abusive communication.
+
+Please investigate the messages associated with this report. If the reported behaviour is confirmed to violate the platform's rules, please apply the appropriate penalty, which may include a temporary or permanent restriction where warranted.
+
+Details:
+[DETAILS]`,
+
+`Hello,
+
+I would like to submit a report concerning [USER].
+
+Room:
+[ROOM]
+
+Reason:
+[VIOLATION]
+
+The reported user appears to have engaged in behaviour that may violate the platform's community guidelines. Please investigate the available chat records and take action if a violation is confirmed.
+
+Details:
+[DETAILS]`,
+
+`Dear Moderation Team,
+
+Please investigate [USER] for inappropriate conduct in [ROOM].
+
+The user allegedly used offensive language toward other participants. I request an impartial review of the conversation and appropriate moderation based on the evidence.
+
+Details:
+[DETAILS]`,
+
+`Support Request:
+
+Reported account: [USER]
+Chat room: [ROOM]
+Violation: [VIOLATION]
+
+The account appears to have violated the rules through inappropriate communication.
+
+Please review the relevant messages. If the violation is confirmed, kindly apply the appropriate moderation action under your policies.
+
+Details:
+[DETAILS]`,
+
+`Hello Moderators,
+
+I am requesting a review of [USER] because of suspected abusive behaviour in [ROOM].
+
+Please check the chat history and determine whether the messages violate your community standards.
+
+If they do, please take the appropriate action against the account.
+
+Details:
+[DETAILS]`,
+
+`Complaint regarding inappropriate chat behaviour:
+
+User: [USER]
+Room: [ROOM]
+
+The reported user allegedly used abusive or offensive language. I am requesting that the moderation team review the conversation and take action if the conduct is found to violate the rules.
+
+Details:
+[DETAILS]`,
+
+`Dear Community Safety Team,
+
+Please review the activity of [USER] in [ROOM].
+
+Reason for report:
+[VIOLATION]
+
+The reported conduct may be against the platform's rules regarding respectful communication. Please verify the evidence and take whatever action is appropriate under the community guidelines.
+
+Details:
+[DETAILS]`,
+
+`Final Report Draft:
+
+I would like to report [USER] for suspected rule-breaking behaviour in chat room [ROOM].
+
+The issue concerns [VIOLATION].
+
+Please investigate the relevant chat messages. If the reported behaviour is confirmed, I request that the appropriate moderation measures be applied, including an account restriction if warranted by the platform's rules.
+
+Details:
+[DETAILS]`
+
+];
+
+
+function generateReports(){
+
+    const username =
+        document.getElementById("username")
+        .value.trim() || "[USERNAME]";
+
+    const room =
+        document.getElementById("room")
+        .value.trim() || "[ROOM]";
+
+    const violation =
+        document.getElementById("violation")
+        .value;
+
+    const details =
+        document.getElementById("details")
+        .value.trim() || "[DETAILS]";
+
+
+    const results =
+        document.getElementById("results");
+
+    results.innerHTML = "";
+
+
+    templates.forEach((template,index)=>{
+
+        let text = template
+            .replaceAll("[USER]",username)
+            .replaceAll("[ROOM]",room)
+            .replaceAll("[VIOLATION]",violation)
+            .replaceAll("[DETAILS]",details);
+
+
+        const box =
+            document.createElement("div");
+
+        box.className = "report";
+
+        box.innerHTML = `
+
+            <h3>Complaint ${index+1}</h3>
+
+            <textarea
+                id="report${index}"
+            >${escapeHtml(text)}</textarea>
+
+            <div class="actions">
+
+                <button onclick="copyReport(${index})">
+                    📋 Copy
+                </button>
+
+            </div>
+
+        `;
+
+        results.appendChild(box);
+
+    });
+
+}
+
+
+function copyReport(index){
+
+    const textarea =
+        document.getElementById(
+            "report"+index
+        );
+
+    navigator.clipboard
+        .writeText(textarea.value)
+        .then(()=>{
+
+            alert(
+                "Complaint "+(index+1)+" copied."
+            );
+
+        });
+
+}
+
+
+function escapeHtml(text){
+
+    return text
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;");
+
+}
+
+</script>
+
+</body>
+</html>
